@@ -124,7 +124,7 @@ def config(shim: Path) -> Config:
     )
     agent = Agent(
         binary=str(shim),
-        model="llama-cpp/Qwen3.8-27B",
+        model="acme/test-model",
         max_steps=40,
         timeout_minutes=1,
         auto_approve=True,

@@ -151,7 +151,7 @@ class AgentRunner:
         Example:
             >>> runner.build_command(agent="noop", brief="hi", work_dir=Path("/tmp/x"))
             ['opencode', 'run', '--standalone', '--agent', 'noop', '--format', 'json',
-              '--auto', '--model', 'llama-cpp/Qwen3.8-27B', 'hi']
+             '--auto', 'hi']
         """
         cfg = self._config.agent
         cmd: list[str] = [

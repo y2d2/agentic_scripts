@@ -133,8 +133,9 @@ class Agent:
 
     Attributes:
         binary: The agent CLI binary name (e.g. ``"opencode"``). Non-empty string.
-        model: Model identifier to pass to the agent, or None to use the agent's own
-            frontmatter model.
+        model: Model identifier to pass to the agent, or None to let each agent use the
+            model bound to it in the global OpenCode config (its opencode.jsonc agent
+            entry, i.e. the active-model.txt slot).
         max_steps: Informational step budget; the live cap is the agent frontmatter
             ``steps``. Must be an int >= 1.
         timeout_minutes: Per-workflow hard timeout for the agent run in minutes. Must

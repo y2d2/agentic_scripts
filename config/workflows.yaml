@@ -9,9 +9,9 @@ machine:
   gate_poll_tolerance_minutes: 10  # max gap between consecutive idle polls
 agent:
   binary: opencode
-  model: llama-cpp/Qwen3.8-27B   # string or null; null = agent's own frontmatter model
+  model: null   # string or null; null = each agent's model from the global OpenCode config (opencode.jsonc agent entry -> active-model.txt slot); a string pins every dispatched run to that model
   max_steps: 80            # informational; mirrors the agent frontmatter `steps` (raised 40→80, user-approved 2026-10-25)
-  timeout_minutes: 180     # per-workflow hard timeout for the agent run (local Qwen3.8-27B runs 47–140 min depending on host load)
+  timeout_minutes: 180     # per-workflow hard timeout for the agent run (sized for local runs of 47-140 min; the active-model slot may run faster)
   auto_approve: true       # pass --auto to opencode run
 paths:
   state_dir: state         # relative paths resolve against the project root

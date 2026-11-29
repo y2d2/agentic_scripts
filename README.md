@@ -74,8 +74,11 @@ Absolute paths, resolved by the config loader. All three are gitignored:
 
 ### Agent section
 
-`agent.model`, `agent.steps` — defaults for the shared agent-runner wrapper (the `steps` cap is
-the sanctioned stop-and-report budget knob; OpenCode has no native token budget).
+`agent.model` — model string passed as `--model` to every dispatched agent run, or `null`
+(default) to let each agent follow its model binding in the global OpenCode config
+(`~/.config/opencode/opencode.jsonc` agent entry, i.e. the `active-model.txt` model slot — flip
+the slot to move the whole fleet). `agent.steps` — the `steps` cap is the sanctioned
+stop-and-report budget knob (OpenCode has no native token budget).
 
 ### Workflows section
 
