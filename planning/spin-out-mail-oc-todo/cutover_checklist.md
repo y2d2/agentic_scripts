@@ -91,3 +91,12 @@ until step 6.
   removed the parent's code — restore the parent's config entry from git (the pre-removal
   commit) instead. Steps 1–5 leave the parent fully intact, so pre-step-7 rollback is just
   cron+shim+state-file movement.
+
+## Cosmetic follow-up (optional, at cutover)
+
+- The copied core in both standalone repos still carries parent-branded hyphenated strings:
+  argparse `prog="agentic-scripts"` (`scheduler.py`, so `<cli> --help` prints
+  `usage: agentic-scripts`) and `User-Agent: agentic-scripts` (`github.py`/`sessions.py`),
+  plus the paired test assertions. Deliberately deferred (relocation-only scope). At cutover,
+  a one-line-per-repo pass may rename `prog` to `mail-keeper` / `oc-todo` and update the paired
+  assertions; the User-Agent change is optional (the API does not care).
