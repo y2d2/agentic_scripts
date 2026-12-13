@@ -1,0 +1,6 @@
+[submodule "repos/mail-keeper"]
+	path = repos/mail-keeper
+	url = git@github.com:y2d2/mail-keeper.git
+[submodule "repos/oc-todo"]
+	path = repos/oc-todo
+	url = git@github.com:y2d2/oc-todo.git
