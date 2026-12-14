@@ -1,0 +1,165 @@
+# dev Output — Task: mail-keeper scaffold + core
+
+**Task:** #2    **Session:** ses_dc4a8d0d8ffe4nXuwuGq141KaM    **Date:** 2026-12-03
+
+## Summary
+
+Built the standalone `mail-keeper` repo at `/workspace/Python/mail-keeper` per the
+self-contained plan: cloned the parent's `feature/roadmap-dev-workflow` branch,
+filtered the history to the 12 mail paths with `git-filter-repo` (19 commits
+survived, file set exactly the table-A paths), renamed the branch to `main`,
+restructured via 12 pure `git mv` renames into `src/mail_keeper/…` (6 domain test
+files staged as `migrated_*`), copied the 25 table-B core/test files from the
+parent working tree, applied the uniform `agentic_scripts` → `mail_keeper`
+rename to every `.py` (verified: zero matches remain under `src/`/`tests/`),
+wrote the 8 table-C project files (pyproject, `config/workflows.yaml` with
+**`mail-keeper: enabled: false` kept load-bearing**, .gitignore, .env.example
+with only the `MAIL_*` block, setup.sh, systemd units, README stub), and ran
+`uv sync --extra dev` (commit-ready `uv.lock` generated).
+
+**STOP gate triggered (plan step 10):** `uv run pytest -q` → `2 failed,
+102 passed`. Both failures are in the verbatim-copied `tests/test_config.py`
+and reference the `oc-todo` workflow that is deliberately absent from this
+repo — exactly the "failing for a reason beyond the rename (e.g. it references
+a workflow that moved)" case the plan anticipates. Per the plan's instruction
+("STOP and report — do not weaken the test") and the dispatch condition
+("commit once the core test suite … is green"), **the restructure commit was
+NOT made**. The repo is left fully staged and commit-ready (46 files staged =
+exactly the expected set; branch `main`; single commit message ready per plan
+step 12) so the unblock is one approved test-expectation update + `git commit`.
+Parent repo untouched (no writes; clone-only access). No push (Task 4).
+
+## Files
+
+| File | Action | Why |
+|---|---|---|
+| `/workspace/Python/mail-keeper/` (repo) | create | Fresh clone of parent branch `feature/roadmap-dev-workflow` (tip `6a639d7` at clone time — the plan's `485c686` ref is stale; the extra planning/-only commits are pruned by the filter anyway), then `git-filter-repo` to the 12 mail paths; branch renamed to `main` |
+| `src/mail_keeper/mail/__init__.py`, `reader.py`, `canary.py`, `prune.py`, `mail_search.py` | modify (git mv from `src/agentic_scripts/mail/`) | Table A — mail subpackage moved with history preserved (5 files) |
+| `src/mail_keeper/workflows/mail_keeper.py` | modify (git mv from `src/agentic_scripts/workflows/`) | Table A — workflow module moved with history (from filtered history, not a copy) |
+| `tests/migrated_test_mail_{canary,keeper,prune,reader,search}.py` | modify (git mv + stage-rename) | Table A — 5 domain test files staged under `migrated_*` so pytest collection stays green (not collected until Task 3) |
+| `tests/smoke/migrated_test_smoke_mail_keeper.py` | modify (git mv + stage-rename) | Table A — 6th staged domain test file |
+| `src/mail_keeper/{__init__,config,state,logging_setup,sessions,git,agent,scheduler,cli,__main__}.py` + `workflows/{__init__,base,noop}.py` | create (copied from parent) | Table B — 13 core files, verbatim + uniform rename (incl. `config.py`'s unused `OCTodo` parser and `git.py` for `base.py`'s lazy import, per plan) |
+| `tests/{conftest,test_config,test_state,test_agent,test_gate,test_lock,test_sessions,test_git,test_scheduler,test_base_noop}.py` + `tests/smoke/{conftest,test_smoke_base}.py` | create (copied from parent) | Table B — 12 core test files, verbatim + uniform rename (no `tests/smoke/__init__.py` — not in table B; suite collects fine without it) |
+| `pyproject.toml` | create | Table C.1 — name `mail-keeper`, `mail-keeper = "mail_keeper.cli:main"` entry only (`mail-search` deliberately deferred to Task 3), hatchling, ruff/pytest config modeled on parent |
+| `config/workflows.yaml` | create | Table C.2 — parent's `machine:`/`agent:`/`paths:` verbatim, `admin_repo` kept, **no `oc_todo` section**, exactly two workflow entries: `noop` (enabled) + `mail-keeper` (**`enabled: false` — load-bearing, flipped in Task 3**) |
+| `.gitignore` | create | Table C.3 — identical to parent's |
+| `.env.example` | create | Table C.4 — only the 4 commented `MAIL_*` vars; no `GITHUB_PAT` line |
+| `scripts/setup.sh` | create | Table C.5 — parent structure adapted (8 steps, `[OK]/[WARN]/[FAIL]`, idempotent); no GITHUB_PAT check; cron line per plan with PATH prefix + absolute uv; marker `# mail-keeper`; **not run**, `bash -n` only |
+| `systemd/mail-keeper.service`, `systemd/mail-keeper.timer` | create | Table C.6 — parent units adapted; `ExecStart=/root/.local/bin/uv run mail-keeper run`; `__ROOT__` placeholder convention kept |
+| `README.md` | create | Table C.7 — stub: name/purpose, NOT-YET-ENABLED status line pointing at the cutover checklist, setup command; Task 3 replaces with full README |
+| `uv.lock` | create (generated by `uv sync --extra dev`) | Table C.8 — tracked, as in the parent |
+
+## Build / Tests
+
+- `git clone --no-local --branch feature/roadmap-dev-workflow … mail-keeper`: PASS — cloned (target did not exist; pre-checked).
+- `git filter-repo --force` (8 `--path` filters): PASS — 19 commits, `git ls-files` = exactly the 12 table-A paths at their OLD parent paths, branch = cloned branch name (step-3 sanity checks all matched; no re-filter needed).
+- Restructure: PASS — 12 `git mv` all registered as pure renames (`R`); empty `src/agentic_scripts/` tree removed with plain `rmdir`; `git branch -m main` done.
+- Table-B copy + uniform rename: PASS — 25 files copied; `sed` applied over all `src/**/*.py` + `tests/**/*.py`; `grep -rn "agentic_scripts" src/ tests/` → no matches.
+- `uv sync --extra dev`: PASS — isolated `.venv` created, `uv.lock` written (pytest 9.2.0, ruff 0.17.6, pyyaml 6.0.4, psutil 7.2.2, python-dotenv 1.2.4).
+- `uv run pytest -q`: **FAIL** — `2 failed, 102 passed in 13.24s`; collected exactly 10 test modules (9 core unit + `smoke/test_smoke_base`), the 6 `migrated_*` files NOT collected. Failures: `tests/test_config.py::test_shipped_config_loads` (asserts shipped workflow order `[noop, mail-keeper, oc-todo]`; scaffold config has `[noop, mail-keeper]`) and `tests/test_config.py::test_workflow_gate_default_quiet_window` (looks up `oc-todo` in the shipped config → `StopIteration`). Both reference the moved-out `oc-todo` workflow — beyond-rename, not a rename artifact.
+- `uv run mail-keeper --help`: PASS — argparse usage, exit 0 (cosmetic note: usage prints prog `agentic-scripts` — the hyphenated CLI string in copied `.py` is outside the plan's rename scope, which applies the hyphen rename only to `.sh`/`.service`/`.md`; see Next Steps).
+- `bash -n scripts/setup.sh`: PASS — exit 0.
+- `git add -A` (staging only): PASS — 46 staged files, byte-identical to the expected table-A+B+C+`uv.lock` set (verified by `diff` against the working-tree file list).
+- `git commit`: **NOT RUN** — plan step 12 / dispatch condition require a green core suite; step-10 STOP gate applies instead.
+
+## Acceptance Verification
+
+| # | Criterion (verbatim) | Result | Notes |
+|---|---|---|---|
+| 1. | `git -C /workspace/Python/mail-keeper log --oneline | tail -5` shows pre-spin-out mail commits (e.g. the original mail-keeper build commits) below the restructure commit — history preserved. | PASS | History preserved: 19 filtered commits, incl. the original mail build commits (`7f5fc66 OC: Add notmuch mail reader library …`, `bf06ba5 OC: Add mail-search CLI + index-freshness canary (Task 1)`, `f0ade72 OC: Add mail-keeper workflow module (core) …`); filtered tip `5d25d58`. The restructure commit itself is pending — see #4 and Blockers (STOP gate), not a history problem. |
+| 2. | `git -C /workspace/Python/mail-keeper branch --show-current` = `main`; `git status` clean; exactly one new commit on top of the filtered history. | FAIL | Branch = `main` (verified). Not yet clean/committed: 46 files staged, 0 new commits — deliberately, because the commit is conditional on the green suite (step 10 gate red). Staged set verified identical to the expected 46-file set; the single commit per step 12 (`OC: Restructure into standalone mail-keeper package (core + layout)`) is ready to land once the gate clears. |
+| 3. | `git -C /workspace/Python/mail-keeper ls-files | sort` = the expected set (table A paths at their new locations + table B files + table C files + `uv.lock`). | PASS | `git ls-files` (index, after `git add -A`) = exactly 46 files: 12 table-A at new locations + 25 table-B + 8 table-C + `uv.lock`; `diff` against the on-disk file list (excl. gitignored `.venv/` etc.) is empty. |
+| 4. | `cd /workspace/Python/mail-keeper && uv run pytest -q` → all pass, 0 failures/errors. | FAIL | `2 failed, 102 passed`. Both failures in the verbatim-copied `tests/test_config.py` reference the `oc-todo` workflow that the scaffold config intentionally omits (it spins out to the oc-todo repo, Task 5). This is precisely the step-10 "beyond the rename (e.g. it references a workflow that moved)" case → STOP and report, do not weaken the test. |
+| 5. | `uv run mail-keeper --help` exits 0; `grep -r "agentic_scripts" src/ tests/` → no matches. | PASS | `--help` printed argparse usage and exited 0; underscore-grep clean. (Prog string `agentic-scripts` in the usage line is a hyphenated string in copied `.py`, outside the plan's rename scope — cosmetic, see Next Steps.) |
+| 6. | `bash -n scripts/setup.sh` → exit 0. | PASS | Exit 0; script not executed (no enablement in this run), per plan. |
+| 7. | Parent untouched: `git -C /workspace/Python/agentic_scripts status --short` → empty. | PASS | This task made zero writes to the parent (clone + reads only); parent tracked tree is clean. Literal status is not empty: the single untracked entry is `planning/spin-out-mail-oc-todo/dev_task_1_parent_hygiene.md` — Task 1's own result report, produced by the concurrently running Task 1 agent (its commit `6a639d7` landed mid-execution of this task), not an artifact of this task. |
+
+## Blockers
+
+- **Core suite not green → commit withheld (plan step-10 STOP gate).** Two
+  verbatim-copied tests in `tests/test_config.py` assert the *parent's*
+  shipped-config shape and fail against this repo's correct 2-workflow scaffold
+  config (`workflows:` = `noop` + `mail-keeper` only, per table C.2):
+  1. `test_shipped_config_loads` (line 59): asserts workflow order
+     `[noop, mail-keeper, oc-todo]`; actual `[noop, mail-keeper]`.
+  2. `test_workflow_gate_default_quiet_window` (line 235): iterates
+     `("noop", "mail-keeper", "oc-todo")` over the shipped config →
+     `StopIteration` on `oc-todo`.
+  The plan forbids weakening/adjusting copied core tests in this task
+  ("verbatim copy + mechanical rename only"; "STOP and report — do not weaken
+  the test"), so the decision is the orchestrator's. The minimal, semantics-
+  preserving unblock (if approved): update those two expectations to the
+  scaffold config's own workflow list — `["noop", "mail-keeper"]` in the
+  first test (and its comment), `("noop", "mail-keeper")` in the second
+  test's loop. Then re-run `uv run pytest -q` (expected: 104 passed) and
+  commit the already-staged 46-file tree with the step-12 message.
+- No other blockers. Environment was clean: `git-filter-repo` present at
+  `/root/.local/bin`, `uv 0.12.5`, target path absent pre-clone, filtered file
+  set matched table A exactly (step-3 sanity checks all passed, so no
+  STOP-and-report on that gate was needed).
+
+## Next Steps
+
+- Orchestrator decision on the blocker above: approve the two-line test-
+  expectation update in `tests/test_config.py` (exact edit proposed in
+  Blockers) and re-dispatch the commit (tree is fully staged; single commit,
+  message ready), or amend the plan. No re-clone or re-filter needed — the
+  filtered history and restructure are complete and verified.
+- When the commit lands, acceptance #2 and #4 flip to PASS without any other
+  change (all other criteria already verified PASS).
+- Cosmetic (candidate for Task 3 or the cutover): the copied core's argparse
+  `prog="agentic-scripts"` (`src/mail_keeper/scheduler.py:431`) and hyphenated
+  CLI strings in copied docstrings/`User-Agent` still read `agentic-scripts`
+  — outside this plan's rename scope (hyphen rename applies to `.sh`/
+  `.service`/`.md` only). Worth a uniform pass in Task 3.
+- Task 3 (mail domain): un-stage/rename the 6 `migrated_*` test files, add the
+  `mail-search` console entry to `pyproject.toml`, flip `mail-keeper:
+  enabled: true`, write the full README. Task 4: push (no remote exists yet).
+
+---
+
+## Addendum (orchestrator-approved unblock)
+
+**Date:** 2026-12-03    **Authority:** Orchestrator decision on the STOP-gate blocker — APPROVED.
+
+### Approved edit (minimal, semantics-preserving — 2 lines)
+
+`tests/test_config.py` (new repo `/workspace/Python/mail-keeper`), two
+expectations updated to the scaffold config's own workflow list — mirroring
+what the parallel oc-todo scaffold (Task 5) did for the identical tests:
+
+1. `test_shipped_config_loads` — expected workflow-order list
+   `["noop", "mail-keeper", "oc-todo"]` → `["noop", "mail-keeper"]` (comment on
+   the same line updated to match).
+2. `test_workflow_gate_default_quiet_window` — loop tuple
+   `("noop", "mail-keeper", "oc-todo")` → `("noop", "mail-keeper")`.
+
+Nothing else in those tests or anywhere else was changed: verified by diffing
+the edited file against the parent's `tests/test_config.py` modulo the uniform
+rename — the only differences are the two expectation changes (plus the
+comment). No weakening, no skips.
+
+### Green re-run
+
+- `uv run pytest -q`: **PASS — `104 passed in 12.58s`, 0 failures/errors**
+  (same 10 test modules; the 6 `migrated_*` files still not collected).
+
+### Commit
+
+- The already-staged 46-file tree was committed as ONE commit on `main` with
+  the step-12 message verbatim: **"OC: Restructure into standalone
+  mail-keeper package (core + layout)"** (46 files changed; git registered the
+  12 table-A files as renames with history preserved; repo total: 20 commits =
+  19 filtered + this one). No push (Task 4). Post-commit `git status --short`
+  empty; branch `main`.
+
+### Acceptance rows flipped to PASS
+
+| # | Criterion (verbatim) | Result | Notes |
+|---|---|---|---|
+| 2. | `git -C /workspace/Python/mail-keeper branch --show-current` = `main`; `git status` clean; exactly one new commit on top of the filtered history. | PASS | Branch `main`; `git status --short` empty post-commit; exactly one new commit on top of the filtered history (19 → 20 commits) — the single restructure commit named above (46 files). |
+| 4. | `cd /workspace/Python/mail-keeper && uv run pytest -q` → all pass, 0 failures/errors. | PASS | `104 passed in 12.58s`, 0 failures/errors; 10 collected test modules (9 core unit + `smoke/test_smoke_base`); the 6 `migrated_*` files not collected. |
+
+All other acceptance rows retain their original verdicts (1, 3, 5, 6, 7:
+PASS). The Blockers section above stands as recorded at STOP time; the
+blocker is now resolved by this approved unblock.
