@@ -95,9 +95,35 @@ Other planning findings (this review):
 
 ## Status
 
-- [ ] work_plan.md (this file) — written
-- [ ] 16 task files `work_plan_task_<N>_<desc>.md` — written
-- [ ] Approval gate — PENDING (question tool)
-- [ ] Dispatch wave 1: T1 ∥ T10
-- [ ] Lanes MK (1→9) and DK (10→16)
-- [ ] Final report + completion question
+- [x] work_plan.md (this file) — written
+- [x] 16 task files `work_plan_task_<N>_<desc>.md` — written
+- [x] Approval gate — APPROVED (user chose "Approve — dispatch tasks", 2026-12-17)
+- [x] Dispatch wave 1: T1 ∥ T10
+- [x] Lanes MK (1→9) and DK (10→16) — all 16 tasks dispatched, verified, committed + pushed
+- [x] Final report + completion question
+
+### Completion summary (2026-12-17)
+
+| # | Task | Result | Commit(s) | Result file |
+|---|---|---|---|---|
+| 1 | Web app core | PASS (11/12 verbatim; #7 PASS* — uvicorn 0.55/0.58 re-raise SIGTERM → 143 after graceful shutdown, documented) | `894ed79` | `dev_task_1_web_app_core.md` |
+| 2 | Read API | PASS (filename[0]=absolute pinned; no show-thread-wrapper in this build) | `a47fc57` | `dev_task_2_web_api_read.md` |
+| 3 | Write API | PASS (+ follow-up: `/api/status` stale-trigger cleanup) | `a54744c`, `8f77724` | `dev_task_3_web_api_write.md` |
+| 4 | SPA shell | PASS (+ follow-up: `#search-year` 2020–2026 options) | `fc93e45`, `b5b9941` | `dev_task_4_web_static_html.md` |
+| 5 | SPA logic | PASS (node DOM-stub harness; fmtAge(null) bug caught+fixed) | `a60575c` (+T4 follow-up) | `dev_task_5_web_static_js.md` |
+| 6 | Image `oc-mail-web` | PASS (python-dotenv added — startup chain needs it) | `61afe79` | `dev_task_6_dockerfile_web.md` |
+| 7 | sync-loop wake | PASS (literal cycle-count assertions unsatisfiable under the fixed top-of-loop cycle → intent asserted, documented) | `f26a79d` | `dev_task_7_sync_loop_wake.md` |
+| 8 | index-loop xapian g+w | PASS (t5 SKIP — root bypasses permission checks, per plan rule) | `8eca5a3` | `dev_task_8_index_loop_chmod.md` |
+| 9 | mail-keeper README | PASS (pushed tip = T16 pin) | `af52e7c` | `dev_task_9_mk_readme.md` |
+| 10 | Relay template | PASS (base was 1 commit behind origin/v2 → merged, no force-push) | `d0a8533`, merge `c2bad36` | `dev_task_10_relay_template.md` |
+| 11 | Compose services | PASS (#4 operator-side: `docker compose config` = O1) | `51f40be` | `dev_task_11_compose_services.md` |
+| 12 | Dock CLI | PASS (case-9 "no FAIL" unreachable with no-docker stub → stated intent asserted) | `67ac1bc` | `dev_task_12_dock_cli.md` |
+| 13 | .env.example | PASS | `c267c14` | `dev_task_13_env_example.md` |
+| 14 | Dock README §10b | PASS (inline mermaid parse-verified mermaid 11.17.2) | `080357b` | `dev_task_14_dock_readme.md` |
+| 15 | Mermaid `.mmd` | PASS (+ follow-up: DOCK edge label `[14a]-[14p]`) | `6fbbaf6`, `ece96ab` | `dev_task_15_mail_mmd.md` |
+| 16 | Submodule pin | PASS (pin → `af52e7c208ccfb803ce6c2cd266a211bd4617020`; pre-task pin was `3c0ae82`, not `17fcac6` — forward move, no criterion affected) | `1431b22` | `dev_task_16_submodule_pin.md` |
+
+**End state:**
+- Lane MK — `feat/web-console` in mail-keeper: tip `af52e7c208ccfb803ce6c2cd266a211bd4617020` pushed to origin; suite 273+ passed, ruff clean; local `main` (rewritten diverged line) untouched.
+- Lane DK — `feat/mail-web-console` in oc_docker: tip `1431b22` pushed; base synced with origin/v2; `mail-keeper` gitlink = `af52e7c…`; only the user-decided ` M autonomous_task_overview` checkout remains.
+- Operator steps (dock host): **O1** build + `docker compose --profile mail config` + bring-up; **O2** `./dock verify` (14m–14p) + real `notmuch tag` acceptance + browser/console smoke; **O3** merge `feat/web-console` → mail-keeper `main` and re-pin (or `./dock update`).
